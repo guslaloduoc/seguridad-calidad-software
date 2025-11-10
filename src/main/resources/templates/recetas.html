@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio - Recetas</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Banner Principal -->
+            <section class="hero-banner">
+                <h1 th:text="${bannerPrincipal}">Descubre las mejores recetas del mundo</h1>
+                <p th:text="${bannerSecundario}">Nuevas recetas cada semana</p>
+                <div class="stats">
+                    <span class="stat-item"><strong th:text="${totalRecetas}">0</strong> Recetas</span>
+                    <span class="stat-item"><strong th:text="${totalPopulares}">0</strong> Populares</span>
+                </div>
+            </section>
+
+            <!-- Mensajes de alerta -->
+            <div th:if="${error}" class="alert alert-error">
+                <p th:text="${error}"></p>
+            </div>
+
+            <div th:if="${mensaje}" class="alert alert-success">
+                <p th:text="${mensaje}"></p>
+            </div>
+
+            <!-- Recetas Populares -->
+            <section class="recetas-section" th:if="${!recetasPopulares.isEmpty()}">
+                <div class="section-header">
+                    <h2>Recetas Populares</h2>
+                    <p>Las favoritas de nuestra comunidad</p>
+                </div>
+
+                <div class="recetas-grid">
+                    <div class="receta-card" th:each="receta : ${recetasPopulares}">
+                        <div class="receta-content">
+                            <span class="badge badge-popular">Popular</span>
+                            <h3 th:text="${receta.nombre}">Nombre de la receta</h3>
+                            <div class="receta-meta">
+                                <span class="meta-item" th:text="${receta.pais}">País</span>
+                                <span class="meta-item" th:text="${receta.tipo}">Tipo</span>
+                            </div>
+                            <div class="receta-info">
+                                <span class="info-item" th:text="'⏱️ ' + ${receta.tiempoMin} + ' min'">Tiempo</span>
+                                <span class="info-item dificultad" th:text="${receta.dificultad}" th:classappend="${receta.dificultad.toString().toLowerCase()}">Dificultad</span>
+                            </div>
+                            <div class="receta-actions">
+                                <a th:href="@{/recetas/{id}(id=${receta.id})}" class="btn btn-primary" sec:authorize="isAuthenticated()">
+                                    Ver Detalle
+                                </a>
+                                <a th:href="@{/login}" class="btn btn-secondary" sec:authorize="!isAuthenticated()">
+                                    Inicia sesión para ver
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recetas Recientes -->
+            <section class="recetas-section" th:if="${!recetasRecientes.isEmpty()}">
+                <div class="section-header">
+                    <h2>Recetas Recientes</h2>
+                    <p>Las últimas incorporaciones</p>
+                </div>
+
+                <div class="recetas-grid">
+                    <div class="receta-card" th:each="receta : ${recetasRecientes}">
+                        <div class="receta-content">
+                            <span class="badge badge-recent" th:if="${receta.popular == false}">Nuevo</span>
+                            <h3 th:text="${receta.nombre}">Nombre de la receta</h3>
+                            <div class="receta-meta">
+                                <span class="meta-item" th:text="${receta.pais}">País</span>
+                                <span class="meta-item" th:text="${receta.tipo}">Tipo</span>
+                            </div>
+                            <div class="receta-info">
+                                <span class="info-item" th:text="'⏱️ ' + ${receta.tiempoMin} + ' min'">Tiempo</span>
+                                <span class="info-item dificultad" th:text="${receta.dificultad}" th:classappend="${receta.dificultad.toString().toLowerCase()}">Dificultad</span>
+                            </div>
+                            <div class="receta-actions">
+                                <a th:href="@{/recetas/{id}(id=${receta.id})}" class="btn btn-primary" sec:authorize="isAuthenticated()">
+                                    Ver Detalle
+                                </a>
+                                <a th:href="@{/login}" class="btn btn-secondary" sec:authorize="!isAuthenticated()">
+                                    Inicia sesión para ver
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Call to Action -->
+            <section class="cta-section">
+                <h2>¿Buscas algo específico?</h2>
+                <p>Usa nuestro buscador avanzado para encontrar la receta perfecta</p>
+                <a th:href="@{/buscar}" class="btn btn-large">Buscar Recetas</a>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

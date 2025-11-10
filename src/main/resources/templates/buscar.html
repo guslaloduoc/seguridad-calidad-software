@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar Recetas</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1>Buscar Recetas</h1>
+                <p>Encuentra la receta perfecta usando nuestros filtros</p>
+            </div>
+
+            <!-- Formulario de Búsqueda -->
+            <section class="search-section">
+                <form th:action="@{/buscar}" method="get" class="search-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nombre">Nombre de la receta</label>
+                            <input type="text" id="nombre" name="nombre" th:value="${nombreBusqueda}"
+                                   placeholder="Ej: Empanadas" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tipo">Tipo</label>
+                            <select id="tipo" name="tipo" class="form-control">
+                                <option value="">Todos los tipos</option>
+                                <option value="Entrada" th:selected="${tipoBusqueda == 'Entrada'}">Entrada</option>
+                                <option value="Plato Principal" th:selected="${tipoBusqueda == 'Plato Principal'}">Plato Principal</option>
+                                <option value="Postre" th:selected="${tipoBusqueda == 'Postre'}">Postre</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="ingredientes">Ingredientes</label>
+                            <input type="text" id="ingredientes" name="ingredientes" th:value="${ingredientesBusqueda}"
+                                   placeholder="Ej: pollo, arroz" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pais">País</label>
+                            <select id="pais" name="pais" class="form-control">
+                                <option value="">Todos los países</option>
+                                <option value="Chile" th:selected="${paisBusqueda == 'Chile'}">Chile</option>
+                                <option value="México" th:selected="${paisBusqueda == 'México'}">México</option>
+                                <option value="Perú" th:selected="${paisBusqueda == 'Perú'}">Perú</option>
+                                <option value="Italia" th:selected="${paisBusqueda == 'Italia'}">Italia</option>
+                                <option value="España" th:selected="${paisBusqueda == 'España'}">España</option>
+                                <option value="Francia" th:selected="${paisBusqueda == 'Francia'}">Francia</option>
+                                <option value="Japón" th:selected="${paisBusqueda == 'Japón'}">Japón</option>
+                                <option value="Estados Unidos" th:selected="${paisBusqueda == 'Estados Unidos'}">Estados Unidos</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dificultad">Dificultad</label>
+                            <select id="dificultad" name="dificultad" class="form-control">
+                                <option value="">Todas las dificultades</option>
+                                <option value="FACIL" th:selected="${dificultadBusqueda == 'FACIL'}">Fácil</option>
+                                <option value="MEDIA" th:selected="${dificultadBusqueda == 'MEDIA'}">Media</option>
+                                <option value="DIFICIL" th:selected="${dificultadBusqueda == 'DIFICIL'}">Difícil</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group form-actions">
+                            <button type="submit" class="btn btn-primary">Buscar</button>
+                            <a th:href="@{/buscar}" class="btn btn-secondary">Limpiar</a>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Resultados de Búsqueda -->
+            <section class="results-section" th:if="${busquedaRealizada}">
+                <div class="results-header">
+                    <h2>Resultados de Búsqueda</h2>
+                    <p th:text="${totalResultados > 0 ? 'Se encontraron ' + totalResultados + ' receta(s)' : 'No se encontraron recetas con los criterios especificados'}"></p>
+                </div>
+
+                <div class="recetas-grid" th:if="${!resultados.isEmpty()}">
+                    <div class="receta-card" th:each="receta : ${resultados}">
+                        <div class="receta-image">
+                            <img th:src="@{${receta.imagenUrl}}" th:alt="${receta.nombre}" onerror="this.src='/images/placeholder.jpg'">
+                            <span class="badge badge-popular" th:if="${receta.popular}">Popular</span>
+                        </div>
+                        <div class="receta-content">
+                            <h3 th:text="${receta.nombre}">Nombre de la receta</h3>
+                            <div class="receta-meta">
+                                <span class="meta-item" th:text="${receta.pais}">País</span>
+                                <span class="meta-item" th:text="${receta.tipo}">Tipo</span>
+                            </div>
+                            <div class="receta-info">
+                                <span class="info-item" th:text="'⏱️ ' + ${receta.tiempoMin} + ' min'">Tiempo</span>
+                                <span class="info-item dificultad" th:text="${receta.dificultad}" th:classappend="${receta.dificultad.toString().toLowerCase()}">Dificultad</span>
+                            </div>
+                            <div class="receta-actions">
+                                <a th:href="@{/recetas/{id}(id=${receta.id})}" class="btn btn-primary" sec:authorize="isAuthenticated()">
+                                    Ver Detalle
+                                </a>
+                                <a th:href="@{/login}" class="btn btn-secondary" sec:authorize="!isAuthenticated()">
+                                    Inicia sesión para ver
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="no-results" th:if="${resultados.isEmpty()}">
+                    <p>No se encontraron recetas que coincidan con tu búsqueda.</p>
+                    <p>Intenta con diferentes criterios o <a th:href="@{/recetas}">vuelve al inicio</a>.</p>
+                </div>
+            </section>
+
+            <!-- Mensaje inicial -->
+            <section class="initial-message" th:unless="${busquedaRealizada}">
+                <div class="message-box">
+                    <h3>Realiza una búsqueda</h3>
+                    <p>Usa los filtros de arriba para encontrar recetas. Puedes buscar por nombre, tipo, ingredientes, país o dificultad.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

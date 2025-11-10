@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <!-- Fragment: Footer -->
+    <footer th:fragment="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Recetas App</h3>
+                    <p>Tu fuente de inspiración culinaria</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Enlaces</h4>
+                    <ul>
+                        <li><a th:href="@{/recetas}">Inicio</a></li>
+                        <li><a th:href="@{/buscar}">Buscar Recetas</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h4>Seguridad</h4>
+                    <p>Aplicación protegida con Spring Security</p>
+                    <p>OWASP Top 10 compliance</p>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 Recetas App - ISY2202 Seguridad y Calidad en Desarrollo de Software</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

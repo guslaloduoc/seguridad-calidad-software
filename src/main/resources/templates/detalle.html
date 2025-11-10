@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${receta.nombre} + ' - Detalle'">Detalle de Receta</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+    <!-- Header -->
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Breadcrumb -->
+            <nav class="breadcrumb">
+                <a th:href="@{/recetas}">Inicio</a>
+                <span>/</span>
+                <span th:text="${receta.nombre}">Receta</span>
+            </nav>
+
+            <!-- Detalle de la Receta -->
+            <article class="receta-detalle">
+                <header class="detalle-header">
+                    <div class="header-content">
+                        <h1 th:text="${receta.nombre}">Nombre de la Receta</h1>
+                        <div class="receta-badges">
+                            <span class="badge badge-popular" th:if="${receta.popular}">Popular</span>
+                            <span class="badge badge-country" th:text="${receta.pais}">País</span>
+                            <span class="badge badge-type" th:text="${receta.tipo}">Tipo</span>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="detalle-content">
+                    <!-- Imagen Principal -->
+                    <div class="detalle-image">
+                        <img th:src="@{${receta.imagenUrl}}" th:alt="${receta.nombre}" onerror="this.src='/images/placeholder.jpg'">
+                    </div>
+
+                    <!-- Información General -->
+                    <div class="detalle-info">
+                        <div class="info-grid">
+                            <div class="info-card">
+                                <div class="info-icon">⏱️</div>
+                                <div class="info-text">
+                                    <strong>Tiempo</strong>
+                                    <span th:text="${receta.tiempoMin} + ' minutos'">30 minutos</span>
+                                </div>
+                            </div>
+
+                            <div class="info-card">
+                                <div class="info-icon">📊</div>
+                                <div class="info-text">
+                                    <strong>Dificultad</strong>
+                                    <span th:text="${receta.dificultad}" th:class="${'dificultad-' + receta.dificultad.toString().toLowerCase()}">Media</span>
+                                </div>
+                            </div>
+
+                            <div class="info-card">
+                                <div class="info-icon">🌍</div>
+                                <div class="info-text">
+                                    <strong>Origen</strong>
+                                    <span th:text="${receta.pais}">País</span>
+                                </div>
+                            </div>
+
+                            <div class="info-card">
+                                <div class="info-icon">📅</div>
+                                <div class="info-text">
+                                    <strong>Publicada</strong>
+                                    <span th:text="${#temporals.format(receta.fechaPublicacion, 'dd/MM/yyyy')}">01/01/2025</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ingredientes -->
+                    <section class="detalle-section">
+                        <h2>Ingredientes</h2>
+                        <ul class="ingredientes-lista">
+                            <li th:each="ingrediente : ${ingredientesLista}">
+                                <span th:text="${ingrediente.trim()}">Ingrediente</span>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <!-- Instrucciones (Simuladas) -->
+                    <section class="detalle-section">
+                        <h2>Instrucciones</h2>
+                        <div class="instrucciones">
+                            <ol>
+                                <li>Prepara todos los ingredientes antes de comenzar (mise en place).</li>
+                                <li>Sigue las técnicas apropiadas según el tipo de receta y nivel de dificultad.</li>
+                                <li>Cocina a fuego medio durante el tiempo indicado, supervisando constantemente.</li>
+                                <li>Ajusta la sazón al gusto antes de servir.</li>
+                                <li>Presenta el platillo de manera atractiva y sirve caliente.</li>
+                            </ol>
+                            <div class="note">
+                                <strong>Nota:</strong> Las instrucciones detalladas pueden variar según la receta específica.
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Consejos -->
+                    <section class="detalle-section">
+                        <h2>Consejos</h2>
+                        <div class="consejos">
+                            <p th:if="${receta.dificultad.toString() == 'FACIL'}">
+                                Esta receta es perfecta para principiantes. Tómate tu tiempo y sigue los pasos cuidadosamente.
+                            </p>
+                            <p th:if="${receta.dificultad.toString() == 'MEDIA'}">
+                                Se recomienda tener experiencia previa en cocina. Lee toda la receta antes de comenzar.
+                            </p>
+                            <p th:if="${receta.dificultad.toString() == 'DIFICIL'}">
+                                Esta receta requiere técnicas avanzadas. Practica los pasos complejos antes de la preparación final.
+                            </p>
+                            <p>Puedes ajustar las cantidades según el número de porciones que necesites.</p>
+                        </div>
+                    </section>
+
+                    <!-- Acciones -->
+                    <div class="detalle-actions">
+                        <a th:href="@{/recetas}" class="btn btn-secondary">Volver al Inicio</a>
+                        <a th:href="@{/buscar}" class="btn btn-primary">Buscar Más Recetas</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
